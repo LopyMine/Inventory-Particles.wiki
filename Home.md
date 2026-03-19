@@ -25,19 +25,17 @@ Possible values:
 
 ### `animation_speed` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/optional.png?raw=true" width="60px" alt="status"/>
 
-> Type: `Double` | Example: `1.0` | Default Value: `1.0`
+> Type: `Double` | Example: `1.0` | Default Value: `1.0` | Positive only
 
-Controls the speed of the texture animation. 1.0 is normal speed, 2.0 is twice as fast, 0.5 is half speed. Negative values reverse the animation.
-
-Similar to adjusting the frame rate in animated textures for blocks or items in resource packs.
+Controls the speed of the texture animation in game ticks. `1.0` is normal speed, `2.0` is twice as fast, `0.5` is half speed.
 
 ---
 
 ### `size` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/optional.png?raw=true" width="60px" alt="status"/>
 
-> Type: `Object` or `Array` | Example: `{"width": 8, "height": 8}` | Default Value: Static size with width/height 8
+> Type: `Object` | Example: `{"width": 16, "height": 16}` | Default Value: `{"width": 8, "height": 8}`
 
-Defines the size of the particle. Can be static or dynamic.
+Defines the size of the particle. Can be static or dynamic:
 
 #### Static Size:
 ```json
@@ -46,35 +44,63 @@ Defines the size of the particle. Can be static or dynamic.
   "height": 8.0
 }
 ```
-- `width` and `height`: Pixel dimensions of the particle.
 
 #### Dynamic Size:
 ```json
-{
-  "sizes": {
-    "0": {"width": 4.0, "height": 4.0},
-    "50": {"width": 8.0, "height": 8.0},
-    "100": {"width": 4.0, "height": 4.0}
-  },
-  "interpolation": "linear_interpolation"
+"size": {
+  {
+    "sizes": {
+      "0": {"width": 4.0, "height": 4.0},
+      "50": {"width": 8.0, "height": 8.0},
+      "100": {"width": 4.0, "height": 4.0}
+    },
+    "interpolation": "linear_interpolation"
+  }
 }
 ```
-- `sizes`: An object where keys are percentages of the particle's life (0-100), and values are size objects.
-- `interpolation`: Type of interpolation between sizes. Possible: `"linear_interpolation"`, `"smooth_interpolation"`, etc.
-
-This allows particles to grow, shrink, or change size over time, like scaling animations in resource pack models.
+- `sizes`: An object that stores other tick-size objects.
+- - `tick-size object`
+- - - The key is always a number indicating the tick at which the size should be set (taking into account `interpolation`)
+- - - The value is similar to a static size.
+- `interpolation`: Type of interpolation between sizes. Possible: `ease_in_sine`, `ease_in_expo`, and other from https://nicmulvaney.com/easing/
 
 ---
 
-### `textures`
+### `textures` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/required.png?raw=true" width="60px" alt="status"/>
 
-> Type: `Array of Strings` | Example: `["inventory_particles:drip/water_drip_0.png"]` | Default Value: `[]`
+> Type: `String Array` | Example: `["inventory_particles:drip/water_drip_0.png"]`
 
-List of texture paths for the particle. These are PNG files in the iparticles atlas.
+List of strings that indticates texture paths for your particle. Can be item texture or atlas texture:
 
-Textures are cycled based on `animation_type`. Think of it as defining frames for an animated sprite, similar to how you define multiple layers in item models.
+#### Item Texture
+```json
+"textures": [
+	"minecraft:stick"
+],
+```
+- Renders provided item as particle's texture
+- Use tooltip with F3+H to get your item identifier
 
-### `holders`
+#### Standard (Mod) Atlas Texture
+```json
+"textures": [
+	"inventory_particles:void/void_1.png"
+],
+```
+- Renders texture from mod's atlas. Every texture must be in `textures/iparticles/..`
+
+#### Another Atlas Texture
+```json
+"textures": [
+	{
+		"atlas": "minecraft:decorated_pot",
+		"sprite": "the_name_of_sprite_from_this_atlas"
+	}
+],
+```
+- Renders texture from another atlas. Every texture must be in `textures/iparticles/..`
+
+### `holders` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/required.png?raw=true" width="60px" alt="status"/>
 
 > Type: `Array of Objects` | Example: See below | Default Value: `[]`
 
