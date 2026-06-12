@@ -1,6 +1,6 @@
 ## Creating Custom Particles
 
-Particle configs go in `CustomResourcePack/assets/inventory_particles/iparticles/` directory with `.json` or `.json5` extension.
+Particle configs go in `src/main/resources/assets/inventory_particles/iparticles/` directory with `.json` or `.json5` extension.
 
 ### File Structure
 
@@ -28,9 +28,9 @@ Texture references in configs use the `inventory_particles:` namespace prefix. E
 
 ---
 
-## — Main Options —
+## — Config Options —
 
-### `life_time` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/required.png?raw=true" width="60px" alt="status"/>
+### `life_time` 
 
 > Type: `Integer` | Example: `300` | Positive only
 
@@ -38,7 +38,7 @@ Specifies the lifetime of the particle in ticks (game ticks, where 20 ticks = 1 
 
 ---
 
-### `animation_type` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/optional.png?raw=true" width="60px" alt="status"/>
+### `animation_type` 
 
 > Type: `String` | Example: `random_static` | Default Value: `random`
 
@@ -53,7 +53,7 @@ Possible values:
 
 ---
 
-### `animation_speed` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/optional.png?raw=true" width="60px" alt="status"/>
+### `animation_speed` 
 
 > Type: `Double` | Example: `1.0` | Default Value: `1.0` | Positive only
 
@@ -61,13 +61,13 @@ Controls the speed of the texture animation in game ticks. `1.0` is normal speed
 
 ---
 
-### `size` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/optional.png?raw=true" width="60px" alt="status"/>
+### `size` 
 
 > Type: `Object` | Example: `{"width": 16, "height": 16}` | Default Value: `{"width": 8, "height": 8}`
 
 Defines the size of the particle. Can be static or dynamic:
 
-#### Static Size:
+#### Example — Static Size:
 ```json
 {
   "width": 8.0,
@@ -75,7 +75,7 @@ Defines the size of the particle. Can be static or dynamic:
 }
 ```
 
-#### Dynamic Size:
+#### Example — Dynamic Size:
 ```json
 "size": {
   {
@@ -96,13 +96,13 @@ Defines the size of the particle. Can be static or dynamic:
 
 ---
 
-### `textures` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/required.png?raw=true" width="60px" alt="status"/>
+### `textures` 
 
 > Type: `String Array` | Example: `["inventory_particles:drip/water_drip_0.png"]`
 
 List of strings that indicates texture paths for your particle. Can be item texture or atlas texture:
 
-#### Item Texture
+#### Example — Item Texture
 ```json
 "textures": [
 	"minecraft:stick"
@@ -111,7 +111,7 @@ List of strings that indicates texture paths for your particle. Can be item text
 - Renders provided item as particle's texture
 - Use tooltip with F3+H to get your item identifier
 
-#### Standard (Mod) Atlas Texture
+#### Example — Standard (Mod) Atlas Texture
 ```json
 "textures": [
 	"inventory_particles:void/void_1.png"
@@ -119,7 +119,7 @@ List of strings that indicates texture paths for your particle. Can be item text
 ```
 - Renders texture from mod's atlas. Every texture must be in `textures/iparticles/..`
 
-#### Another Atlas Texture
+#### Example — Another Atlas Texture
 ```json
 "textures": [
 	{
@@ -130,11 +130,13 @@ List of strings that indicates texture paths for your particle. Can be item text
 ```
 - Renders texture from another atlas.
 
-### `holders` <img src="https://github.com/LopyMine/PatPat/blob/master/img/wiki/required.png?raw=true" width="60px" alt="status"/>
+### `holders` 
 
 > Type: `Array of Objects` | Example: See below | Default Value: `[]`
 
 List of items that trigger particle spawning. Each holder defines when and where particles appear on an item. At least one holder is required for particles to spawn.
+
+---
 
 #### Holder Fields:
 
@@ -152,102 +154,15 @@ Item ID or tag to trigger particles:
 - Item ID: `"minecraft:water_bucket"` — spawns particles only on this item.
 - Tag: `"#minecraft:buckets"` — spawns particles on all items in the tag (use `#` prefix).
 
-##### `nbt_conditions_match`
-
-> Type: `String` | Example: `"all"` | Default Value: `"any"`
-
-How to combine NBT conditions when multiple are specified:
-- `"all"`: All conditions must match.
-- `"any"`: At least one condition must match.
-- `"none"`: None of the conditions must match.
-
-##### `nbt_conditions`
-
-> Type: `Array of Objects` | Example: See structure below | Default Value: `[]`
-
-Conditions based on item's NBT data. Allows particles only on items with specific enchantments, damage, or custom data. Each object represents an NBT node to check.
-
-###### NBT Node Fields:
-- `this_name`: Name of the NBT tag to check (e.g., `"Damage"`, `"Enchantments"`, `"CustomModelData"`).
-- `this_type`: Type of the NBT tag to check: `"int"`, `"string"`, `"list"`, `"compound"`, `"double"`, `"float"`, `"long"`.
-- `check_value`: Array of values to match against. It uses string comparison.
-- `next_match` (optional): How to combine nested conditions (`"all"`, `"any"`, `"none"`).
-- `next` (optional): Array of nested conditions for deeper NBT paths.
-
-**I. Enchanted items only:**
-
-Why it works: Not all items necessarily have the "Enchantments" tag.
-If an item has any enchantment, it also has this tag.
-Also, note that we are not checking for specific enchantments here.
-
-```json
-"nbt_conditions": [
-  {
-    "this_name": "Enchantments",
-    "this_type": "list"
-  }
-]
-```
-
-**II. Damaged tools:**
-
-Here, we are checking the specific value of the NBT tag.
-If the Damage value is 0, it returns true; if the value is 10, it returns false.
-If the value is not of the int type, it also returns false.
-If there is no value or tag at all, it also returns false.
-
-```json
-"nbt_conditions": [
-  {
-    "this_name": "Damage",
-    "this_type": "int",
-    "check_value": ["0"]
-  }
-]
-```
-
-**III. More nbt nodes (nested):**
-
-To return true here, it must find the "tag", then find in it the "example_key" (of type string), and only then check if the value is "example_value".
-If something fails, it will return false.
-
-```json
-"nbt_conditions": [
-  {
-    "this_name": "tag",
-    "this_type": "compound",
-    "next": [
-      {
-        "this_name": "example_key",
-        "this_type": "string",
-        "check_value": ["example_value"]
-      }
-    ]
-  }
-]
-```
-
-**Specific custom model data:**
-```json
-"nbt_conditions": [
-  {
-    "this_name": "CustomModelData",
-    "this_type": "int",
-    "check_value": ["12345"]
-  }
-]
-```
-
 ##### `spawn_area`
 
-> Type: `String` | Example: `"lava_bucket_drip.png"` | Default Value: `"standard.png"`
+> Type: `String` | Example: `"lava_bucket_drip.png"` | Default Value: Just left top corner without offsets
 
 Name of a PNG file in the `textures/spawn_areas/` directory. The image acts as a mask where particles may spawn.
 
 Size of the mask determines spawn region on the item.
 
 **Example files:**
-- `"standard.png"` — uniform spawning across entire item.
 - `"bucket_drip.png"` — spawning only at bucket bottom edge.
 - `"spawn_egg.png"` — spawning on spawn egg surface.
 
@@ -272,32 +187,46 @@ Ticks between spawn events: `[min, max]`. A random interval is chosen each time 
 - `[10, 80]` — spawns every 0.5–4 seconds (varied effect).
 - `[80, 80]` — spawns every 4 seconds (fixed rate).
 
+##### `speed_coefficient`
+
+> Type: `Double` | Example: `0.2` | Default Value: `0.0`
+
+Scales particle spawn count based on cursor movement speed. The formula is:
+```
+spawn_count = config_spawn_count * speed_coefficient * sqrt(cursor_speed)
+```
+
+This means particles spawn more frequently when the cursor moves faster:
+- `0.0` — spawn count ignores cursor speed (static spawning).
+- `0.2` — spawn count scales moderately with cursor speed.
+- `1.0` — spawn count scales fully with cursor speed.
+
 ##### `color`
 
 > Type: `String` or `Object` | Example: `"#FF0000"` | Default Value: `""`
 
 Tints the particle. Options:
 
-**Static color (hex value, #AARRGGBB):**
+**Example — Static color (hex value, #AARRGGBB):**
 ```json
 "color": "#FFFF0000"
 ```
 
 This will color particle to red. Something like `"#DDFF0000"` will make particle little transparent.
 
-**White (default):**
+**Example — White (default):**
 ```json
 "color": ""
 ```
 No tint applied.
 
-**From item NBT:**
+**Example — From item NBT:**
 ```json
 "color": "nbt"
 ```
 Reads color from item's `display.color` NBT (used by leather armor, dyed items). If not present, defaults to white.
 
-**List of colors (animated/random):**
+**Example — List of colors (animated/random):**
 ```json
 "color": "nbt_list"
 ```
@@ -306,7 +235,7 @@ Reads color list from item NBT and cycles through or randomly picks colors.
 > The difference between "nbt" and "nbt_list" lies in how the final color is obtained.
 > "nbt" blends all available colors into one, whereas "nbt_list" leaves them as they are.
 
-**Advanced color modes (gradients, animations):**
+**Example — Advanced color modes (gradients, animations):**
 
 Advanced color modes allow complex color animations by combining multiple colors with different interpolation modes.
 
@@ -347,21 +276,93 @@ Cycles through rainbow colors, taking 40 ticks for a full loop.
 ```
 Fades from transparent white to opaque white and back, where the first hex digit is alpha (00=transparent, FF=opaque).
 
-##### `speed_coefficient`
+##### `nbt_conditions_match`
 
-> Type: `Double` | Example: `0.2` | Default Value: `0.0`
+> Type: `String` | Example: `"all"` | Default Value: `"any"`
 
-Scales particle spawn count based on cursor movement speed. The formula is:
+How to combine NBT conditions when multiple are specified:
+- `"all"`: All conditions must match.
+- `"any"`: At least one condition must match.
+- `"none"`: None of the conditions must match.
+
+##### `nbt_conditions`
+
+> Type: `Array of Objects` | Example: See structure below | Default Value: `[]`
+
+Conditions based on item's NBT data. Allows particles only on items with specific enchantments, damage, or custom data. Each object represents an NBT node to check.
+
+###### NBT Node Fields:
+- `this_name`: Name of the NBT tag to check (e.g., `"Damage"`, `"Enchantments"`, `"CustomModelData"`).
+- `this_type`: Type of the NBT tag to check: `"int"`, `"string"`, `"list"`, `"compound"`, `"double"`, `"float"`, `"long"`.
+- `check_value`: Array of values to match against. It uses string comparison.
+- `next_match` (optional): How to combine nested conditions (`"all"`, `"any"`, `"none"`).
+- `next` (optional): Array of nested conditions for deeper NBT paths.
+
+**Example — Enchanted items only:**
+
+Why it works: Not all items necessarily have the "Enchantments" tag.
+If an item has any enchantment, it also has this tag.
+Also, note that we are not checking for specific enchantments here.
+
+```json
+"nbt_conditions": [
+  {
+    "this_name": "Enchantments",
+    "this_type": "list"
+  }
+]
 ```
-spawn_count = config_spawn_count * speed_coefficient * sqrt(cursor_speed)
+
+**Example — Damaged tools:**
+
+Here, we are checking the specific value of the NBT tag.
+If the Damage value is 0, it returns true; if the value is 10, it returns false.
+If the value is not of the int type, it also returns false.
+If there is no value or tag at all, it also returns false.
+
+```json
+"nbt_conditions": [
+  {
+    "this_name": "Damage",
+    "this_type": "int",
+    "check_value": ["0"]
+  }
+]
 ```
 
-This means particles spawn more frequently when the cursor moves faster:
-- `0.0` — spawn count ignores cursor speed (static spawning).
-- `0.2` — spawn count scales moderately with cursor speed.
-- `1.0` — spawn count scales fully with cursor speed. 
+**Example — More nbt nodes (nested):**
 
-#### Holder Example:
+To return true here, it must find the "tag", then find in it the "example_key" (of type string), and only then check if the value is "example_value".
+If something fails, it will return false.
+
+```json
+"nbt_conditions": [
+  {
+    "this_name": "tag",
+    "this_type": "compound",
+    "next": [
+      {
+        "this_name": "example_key",
+        "this_type": "string",
+        "check_value": ["example_value"]
+      }
+    ]
+  }
+]
+```
+
+**Example — Specific custom model data:**
+```json
+"nbt_conditions": [
+  {
+    "this_name": "CustomModelData",
+    "this_type": "int",
+    "check_value": ["12345"]
+  }
+]
+```
+
+#### Example — Holder:
 
 ```json
 "holders": [
@@ -423,7 +424,7 @@ Movement physics for the particle in 2D space. Controls X/Y motion and angular r
 - `turbulence`: Random speed variation `[min, max]` applied per tick (like wind).
 - `cursor_impulse_inherit_coefficient`: How much particle inherits cursor speed (0–1). `1.0` = full inheritance.
 
-**Still:**
+**Example — No particle movement:**
 ```json
 "x_speed": {
   "impulse": [0.0, 0.0],
@@ -438,7 +439,7 @@ Movement physics for the particle in 2D space. Controls X/Y motion and angular r
 }
 ```
 
-**Drifting:**
+**Example — Drifting:**
 ```json
 "x_speed": {
   "impulse": [-0.5, 0.5],
@@ -455,7 +456,7 @@ It does random initial drift ±0.5 px/tick, slight turbulence, gentle braking.
 
 > Type: `Object` | Controls vertical (up-down) movement. Same structure as `x_speed`.
 
-**Gravity/Dripping:**
+**Example — Gravity/Dripping:**
 ```json
 "y_speed": {
   "impulse": [0.0, 0.0],
@@ -471,7 +472,7 @@ It does random initial drift ±0.5 px/tick, slight turbulence, gentle braking.
 ```
 Constant downward acceleration (gravity), small turbulence to add randomness. Used in milk/lava drips.
 
-**Floating upward:**
+**Example — Floating upward:**
 ```json
 "y_speed": {
   "impulse": [0.1, 0.3],
@@ -525,7 +526,7 @@ Rotation settings for the visual representation (particle body and texture).
 - `rotate_in_movement_direction`: If `true`, particle rotates to face its movement direction (auto-orient).
 - `speed`: Speed config (same structure as `x_speed`) controlling rotation speed.
 
-**Static orientation:**
+**Example — Static orientation:**
 ```json
 "particle": {
   "spawn_angle": [0.0, 0.0],
@@ -540,7 +541,7 @@ Rotation settings for the visual representation (particle body and texture).
 ```
 Particle never rotates, always upright (0°).
 
-**Auto-orient to movement:**
+**Example — Auto-orient to movement:**
 ```json
 "particle": {
   "spawn_angle": [0.0, 0.0],
@@ -572,7 +573,7 @@ Same structure as `particle`. Useful for spinning effects without moving the spr
 ```
 Texture starts at random angle, spins 1–3 degrees/tick in either direction.
 
-#### Physics Example — Complete (Falling Leaf):
+#### Example — Physics:
 
 ```json
 "physics": {
