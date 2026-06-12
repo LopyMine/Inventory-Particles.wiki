@@ -1,6 +1,6 @@
 ## Creating Custom Particles
 
-Particle configs go in `src/main/resources/assets/inventory_particles/iparticles/` directory with `.json` or `.json5` extension.
+Particle configs go in `CustomResourcePack/assets/inventory_particles/iparticles/` directory with `.json` or `.json5` extension.
 
 ### File Structure
 
