@@ -826,4 +826,4 @@ Result: Food pieces jump out to the sides, fall down by gravity and spin while f
 Instead of writing everything from zero, take the closest mod config (drips, pieces, glints, leaves...) with `copy_visual_from` and write only the `holders` and the fields you want to change.
 
 ### Auto Particles
-Want particles for modded items without writing a config for every item? See **Creating Auto Particles**
+Want particles for modded items without writing a config for every item? See [**Creating Auto Particles**](https://github.com/LopyMine/Inventory-Particles/wiki/Creating-Auto%E2%80%90Particles-(modded-items))
